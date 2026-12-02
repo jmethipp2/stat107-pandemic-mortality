@@ -1,0 +1,77 @@
+---
+title: "51 - Linear Models"
+output: html_document
+---
+
+## Purpose
+
+This file fits linear models to measure how much monthly deaths went up during the pandemic for each race/ethnicity group, after accounting for the month of the year. It also fits the same model for deaths not from natural causes in each age group.
+
+## 1. Load our functions and the processed data
+
+We load our processing and model functions, and the processed data.
+
+```{r load}
+source("02_funct_DataProcessing.R")
+source("05_funct_Models.R")
+load("22_DataSaving.RData")
+dim(df_proc)
+```
+
+## 2. The model
+
+For one group, we add up the deaths in each of the 30 months (January 2019 to June 2021). Then we fit a linear model that predicts the log of monthly deaths from two things: whether the month is during the pandemic (from March 2020 on), and the month of the year. The month is included because deaths are always higher in winter, so without it the model could mistake a normal winter for the pandemic. We use the log of deaths so that the pandemic coefficient can be turned into a percent increase, which lets us compare groups of very different sizes.
+
+## 3. One example: White people
+
+We first fit the model for White people and look at the results.
+
+```{r white_model}
+white_mod <- fit_pandemic_model(df_proc, "all_cause", "race_ethnicity",
+                                "Non-Hispanic White")
+summary(white_mod)
+```
+
+The coefficient for the pandemic is 0.137, with a p-value of about 0.00003, so the pandemic had a significant effect. This is an increase of 14.7% in monthly deaths. The R-squared is 0.80, so the model explains 80% of the variation in monthly deaths. We check the residuals of this model.
+
+```{r white_resid}
+par(mfrow = c(2, 2))
+plot(white_mod)
+par(mfrow = c(1, 1))
+```
+
+The residuals are centered around 0 and mostly follow the line in the normal Q-Q plot, so the normal assumption looks reasonable. However, the residuals vs. fitted plot shows a curve. The largest residuals are December 2020 and January 2021 (points 24 and 25), when deaths were much higher than the model predicts, and December 2019 (point 12), when deaths were lower. This happens because the model treats the whole pandemic as one level, so it cannot capture the separate waves. The model fits well overall, but it underestimates the worst months.
+
+## 4. All race/ethnicity groups
+
+We fit the same model for every race/ethnicity group. We also fit the model without the pandemic term, to see how much the pandemic adds to the R-squared.
+
+```{r race_models}
+race_models <- pandemic_effect_table(df_proc, "all_cause", "race_ethnicity")
+race_models
+```
+
+The pandemic is significant for every group (all p-values below 0.0001), but the size of the increase is very different. Hispanic people had the largest increase (52.3%), followed by American Indian or Alaska Native (42.4%), Asian (34.1%) and Black (31.0%) people. White people had the smallest increase (14.7%), less than a third of the increase for Hispanic people. Adding the pandemic term raises the R-squared a lot for every group (for example, from 0.13 to 0.83 for Hispanic people), so the pandemic explains much of the change in monthly deaths.
+
+These results agree with the percent changes and the t-tests: the increase in deaths was much larger for non-White groups than for White people, even after accounting for the month of the year.
+
+## 5. Deaths not from natural causes, by age group
+
+We fit the same model for deaths not from natural causes (`unnatural`) in each age group.
+
+```{r age_models}
+age_models <- pandemic_effect_table(df_proc, "unnatural", "age_group")
+age_models
+```
+
+Deaths not from natural causes went up the most for ages 15 to 44, by about 25% to 26%, with very small p-values. For ages 75 and over, the increase was only about 3%, and for ages 75 to 84 it was not significant (p = 0.08). For children under 5, there was no significant change (p = 0.58). So the rise in deaths not from natural causes during the pandemic was mostly among younger adults. We check the residuals for one of these models (ages 25 to 34).
+
+```{r age_resid}
+age_mod <- fit_pandemic_model(df_proc, "unnatural", "age_group",
+                              "25-34 years")
+par(mfrow = c(2, 2))
+plot(age_mod)
+par(mfrow = c(1, 1))
+```
+
+The residuals are centered around 0 and mostly follow the line in the normal Q-Q plot, so the model is a reasonable fit.
