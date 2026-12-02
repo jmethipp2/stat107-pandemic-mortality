@@ -1,0 +1,85 @@
+---
+title: "41 - Hypothesis Tests"
+output: html_document
+---
+
+## Purpose
+
+This file tests whether deaths went up during the pandemic, whether the increase was larger for some race/ethnicity groups than for White people, and whether excess deaths from other causes went up at the same times as COVID-19 deaths.
+
+## 1. Load our functions and the processed data
+
+We load our processing and test functions, and the processed data.
+
+```{r load}
+source("02_funct_DataProcessing.R")
+source("04_funct_Tests.R")
+load("22_DataSaving.RData")
+dim(df_proc)
+```
+
+## 2. Were there excess deaths during the pandemic?
+
+For each pandemic month (March 2020 to June 2021), we find the excess deaths: the deaths in that month minus the deaths in the same month of 2019.
+
+```{r excess}
+excess <- monthly_excess(df_proc, "all_cause")
+excess[, c("time_index", "deaths", "baseline", "excess")]
+```
+
+Every one of the 16 pandemic months had more deaths than the same month of 2019. Before testing, we look at the distribution of the monthly excess deaths.
+
+```{r excess_hist}
+hist(excess$excess, breaks = 8, col = "#115577", border = "white",
+     main = "Monthly excess deaths during the pandemic",
+     xlab = "Excess deaths (compared with the same month of 2019)")
+```
+
+The values are all above 0 but somewhat skewed, with a few very high months (April 2020 and the winter of 2020-2021). Our null hypothesis is that the mean monthly excess is 0, and our alternative hypothesis is that it is not 0.
+
+```{r ttest_all}
+ttest_mean_zero(excess$excess, "All deaths")
+```
+
+The mean excess is about 46,900 deaths per month, and the p-value is very small (about 0.00004), so we reject the null hypothesis. Deaths during the pandemic were significantly higher than in 2019. The t-test works best with more than 20 observations and data that is not too skewed. We only have 16 months, so the p-value should be read with some care, but it is far below 0.05.
+
+## 3. Was the increase larger than for White people?
+
+For each pandemic month, we find the percent excess for each race/ethnicity group, and subtract the percent excess for White people. If a group had the same increase as White people, the mean difference would be 0. We test this for each group.
+
+```{r ttest_race}
+race_tests <- compare_with_white(df_proc, "all_cause")
+race_tests
+```
+
+All five groups had a larger monthly percent excess than White people, and all five p-values are below 0.001. The largest difference is for Hispanic people, whose monthly percent excess was on average 37.4 percentage points higher than for White people. None of the confidence intervals include 0.
+
+## 4. Did other deaths go up at the same times as COVID-19 deaths?
+
+For each pandemic month, we compare COVID-19 deaths with the excess deaths from all other causes (all excess deaths minus COVID-19 deaths).
+
+```{r covid_other}
+cv <- covid_vs_other(df_proc)
+plot(cv$covid, cv$other_excess, col = "#115577", pch = 16,
+     main = "COVID-19 deaths vs. excess deaths from other causes",
+     xlab = "COVID-19 deaths in the month",
+     ylab = "Excess deaths from other causes")
+cor(cv$covid, cv$other_excess)
+```
+
+The correlation is about 0.55, so months with more COVID-19 deaths also tended to have more excess deaths from other causes. To test if this relationship is significant, we fit a linear model.
+
+```{r covid_lm}
+covid_mod <- lm(other_excess ~ covid, data = cv)
+summary(covid_mod)
+```
+
+The p-value for COVID-19 deaths is about 0.027, which is below 0.05, so the relationship is significant. The model suggests about 16 more excess deaths from other causes for every 100 COVID-19 deaths. The R-squared is 0.30, so COVID-19 deaths explain about 30% of the variation in excess deaths from other causes. We check the residuals of this model.
+
+```{r covid_resid}
+par(mfrow = c(2, 2))
+plot(covid_mod)
+par(mfrow = c(1, 1))
+```
+
+The residuals are centered around 0 with no strong pattern, and they roughly follow the line in the normal Q-Q plot. One month (point 13 in the plots) had fewer excess deaths than the model predicts. With only 16 months, it is hard to judge if the residuals are normal, so this result should also be read with some care.
