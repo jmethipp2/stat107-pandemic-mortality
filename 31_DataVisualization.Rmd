@@ -67,8 +67,7 @@ Hispanic people had the largest increase in total deaths (44.8%), and White peop
 
 ## 5. Change by age group
 
-We plot the percent change for total deaths and unnatural deaths in each age
-group.
+We plot the percent change for total deaths and unnatural deaths in each age group.
 
 ```{r by_age}
 plot_change_matrix(df_proc, c("all_cause", "unnatural"),
@@ -103,3 +102,23 @@ plot_race_age_heatmap(df_proc, "all_cause",
 ```
 
 The gap between groups is seen in almost every age group. For example, Hispanic people aged 45 to 84 had increases of about 48% to 57%, while White people of the same ages had increases of about 11% to 16%. For children under 5, deaths went down in every group.
+
+## 8. Percent excess deaths by month for each race/ethnicity group
+
+We plot the percent excess deaths in each month from January 2020 to June 2021, compared with the same month of 2019, for each race/ethnicity group. The dashed red line is at March 2020.
+
+```{r excess_by_race}
+plot_excess_by_race(df_proc, title = "Percent excess deaths by month")
+```
+
+White people had the lowest percent excess in every pandemic month. The largest increases came in two waves: April 2020, when deaths for Hispanic, Asian and Black people went up about 80% to 85% while deaths for White people went up 23%, and the winter of 2020-2021, when deaths for Hispanic people went up 122% in January 2021. American Indian or Alaska Native people had only a 26% increase in April 2020, but their deaths stayed high from the summer of 2020 through the winter.
+
+## 9. Share of deaths from COVID-19
+
+We plot the share of deaths that were from COVID-19 in each pandemic month, for each race/ethnicity group.
+
+```{r covid_share}
+plot_covid_share(df_proc, title = "Share of deaths from COVID-19")
+```
+
+COVID-19 caused a larger share of deaths for Hispanic people (median of 20.3% of deaths in a month) than for any other group. White people had the smallest share (median of 6.5%). This matches the larger increase in total deaths for Hispanic people.
