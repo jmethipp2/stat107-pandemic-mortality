@@ -155,6 +155,39 @@ plot(cv$covid, cv$other_excess, col = "#115577", pch = 16,
 
 The correlation between the two is 0.55. In a linear model of excess deaths from other causes on COVID-19 deaths, the coefficient is about 0.16 (p = 0.027) and the R-squared is 0.30. So months with more COVID-19 deaths also had significantly more excess deaths from other causes, about 16 more for every 100 COVID-19 deaths. The residuals of this model are centered around 0 with no strong pattern (see `41_Tests.Rmd`).
 
+## Linear models
+
+To measure the size of the increase while accounting for the season, we fit a linear model for each race/ethnicity group. For each group, we add up the deaths in each of the 30 months. Then the model predicts the log of monthly deaths from two things: whether the month is during the pandemic (from March 2020 on), and the month of the year. The month of the year is included because deaths are always higher in winter. We use the log of deaths so that the pandemic coefficient can be turned into a percent increase, which lets us compare groups of very different sizes.
+
+```{r model_race}
+race_models <- pandemic_effect_table(df_proc, "all_cause", "race_ethnicity")
+race_models$group <- race_labels
+race_models[, c("group", "pct_increase", "p_value", "r_squared", "r_squared_no_period")]
+```
+
+The pandemic had a significant effect for every group (all p-values below 0.0001). Monthly deaths went up 52.3% for Hispanic people, 42.4% for American Indian or Alaska Native people, 34.1% for Asian people and 31.0% for Black people, but only 14.7% for White people. The models fit well, with R-squared between 0.77 and 0.87. Without the pandemic term, the R-squared drops to between 0.13 and 0.43, so the pandemic explains much of the change in monthly deaths.
+
+We check the model assumptions with the residual plots for White people.
+
+```{r model_resid, fig.height = 4.2}
+white_mod <- fit_pandemic_model(df_proc, "all_cause", "race_ethnicity",
+                                "Non-Hispanic White")
+par(mfrow = c(2, 2))
+plot(white_mod)
+par(mfrow = c(1, 1))
+```
+
+The residuals are centered around 0 and mostly follow the line in the normal Q-Q plot, so the normal assumption looks reasonable. However, the residuals vs. fitted plot shows a curve: the model underestimates the worst months, December 2020 and January 2021 (points 24 and 25). This is because the model treats the whole pandemic as one period, so it cannot capture the separate waves. More residual plots are in `51_Models.Rmd`.
+
+We fit the same model for deaths not from natural causes in each age group.
+
+```{r model_age}
+age_models <- pandemic_effect_table(df_proc, "unnatural", "age_group")
+age_models[, c("group", "pct_increase", "p_value")]
+```
+
+These deaths went up about 25% to 26% for ages 15 to 44 (p-values below 0.00001), but only about 3% for ages 75 and over, and the change for ages 75 to 84 was not significant (p = 0.08). So the rise in deaths not from natural causes was mostly among younger adults.
+
 # Conclusions
 
 The COVID-19 pandemic caused a large increase in U.S. deaths. Compared with the same months of 2019, deaths went up in every month from March 2020 to June 2021.
