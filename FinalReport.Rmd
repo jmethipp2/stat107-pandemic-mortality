@@ -24,11 +24,11 @@ Our goal is to test whether the increase in deaths was different across these gr
 
 # Executive Summary
 
-- Total deaths in the U.S. went up 18.8% in 2020 compared with 2019. Every month from March 2020 to June 2021 had more deaths than the same month of 2019.
-- The increase was much larger for Hispanic people (44.8%) than for White people (13.9%). The other race/ethnicity groups went up between 26% and 37%.
-- This gap is seen in almost every age group, so it is not only explained by differences in age between the groups.
-- Deaths from other causes also went up, such as diabetes (16.7%) and Alzheimer's disease (10.5%).
-- Younger adults (ages 15 to 44) had an increase of about 23% in deaths not from natural causes, compared with less than 3% for ages 75 and over.
+- We compared monthly U.S. deaths from March 2020 to June 2021 with the same months of 2019, using CDC death counts by race/ethnicity, age and sex.
+- Deaths went up in every pandemic month, by about 46,900 deaths per month on average, a significant increase (t-test p < 0.001).
+- After accounting for the month of the year, monthly deaths went up 52.3% for Hispanic people but only 14.7% for White people, and every non-White group had a significantly larger increase than White people.
+- Excess deaths from other causes rose in the same months as COVID-19 deaths, and younger adults had a large increase in deaths not from natural causes.
+- We conclude that the pandemic affected some groups much more than others, and that its effects went beyond COVID-19 deaths alone.
 
 # Data
 
@@ -108,10 +108,23 @@ plot_race_age_heatmap(df_proc, "all_cause",
 The rows are in the same order as the last plot. The gap is seen in almost every age group. For example, Hispanic people aged 45 to 84 had increases of about 48% to 57%, while White people of the same ages had increases of about 11% to 16%. So the gap is not only explained by differences in age between the groups.
 
 
-More plots, including the changes by age group and by sex, are in `31_DataVisualization.Rmd`. For the rest of the project, we plan to add plots of:
+More plots, including the changes by age group and by sex, are in `31_DataVisualization.Rmd`.
 
-- the share of deaths from COVID-19 in each race/ethnicity group
-- deaths per month for each race/ethnicity group, to see when the increases happened
+To see when the increases happened, we plot the percent excess deaths in each month for each race/ethnicity group, compared with the same month of 2019.
+
+```{r viz_excess_race, fig.height = 3.2}
+plot_excess_by_race(df_proc, title = "Percent excess deaths by month")
+```
+
+White people had the lowest percent excess in every pandemic month. The largest increases came in April 2020 and in the winter of 2020-2021, when deaths for Hispanic people went up 122% in January 2021.
+
+We also plot the share of deaths from COVID-19 in each pandemic month.
+
+```{r viz_covid_share, fig.height = 3}
+plot_covid_share(df_proc, title = "Share of deaths from COVID-19")
+```
+
+COVID-19 caused a larger share of deaths for Hispanic people (a median of 20.3% of deaths in a month) than for any other group, and the smallest share for White people (a median of 6.5%).
 
 # Analysis
 
@@ -200,26 +213,27 @@ Our analysis has some limits. The data has no population sizes, so we compared e
 
 In the future, we would like to add population data to compare death rates, use data after June 2021 once it is final, and look at which specific causes explain the rise in deaths not from natural causes among younger adults.
 
-# Summary of Individual Contribution
+# Summary of Contributions
 
 **Julian Methippara**
 
-- Set up the GitHub repository.
-- Added the dataset and wrote `00_requirements.R`.
+- Set up the GitHub repository, added the dataset and wrote `00_requirements.R`.
 - Wrote the data cleaning functions (`01_funct_DataCleaning.R`) and the data cleaning file (`11_DataCleaning.Rmd`).
-- Wrote the report's title, Abstract, Introduction and Data section.
-- Knitted the final report to PDF.
+- Wrote the hypothesis test functions (`04_funct_Tests.R`) and the test file (`41_Tests.Rmd`).
+- Wrote the report's title, Abstract, Introduction, Data, hypothesis tests and Conclusions, and knitted the final report to PDF.
 
 **Jonathan Methippara**
 
 - Wrote the data processing functions (`02_funct_DataProcessing.R`) and the data processing file (`21_DataProcessing.Rmd`).
-- Wrote the plotting functions (`03_funct_Plots.R`) and the visualization file (`31_DataVisualization.Rmd`).
-- Wrote the report's Visualization and Analysis sections.
+- Wrote the first plotting functions (`03_funct_Plots.R`) and the visualization file (`31_DataVisualization.Rmd`).
+- Wrote the model functions (`05_funct_Models.R`) and the model file (`51_Models.Rmd`).
+- Wrote the report's Visualization section and the linear models part of the Analysis.
 
 **Jonathan Waddell**
 
-- Added the `README.md` file, with descriptions of each file and steps to reproduce the results.
-- Added the report's Executive Summary and this Summary of Individual Contribution.
+- Added two plot functions to `03_funct_Plots.R` (percent excess deaths by month, and the share of deaths from COVID-19) and added the new plots to `31_DataVisualization.Rmd` and the report.
+- Added the `README.md` file, with descriptions of each file, package installation and steps to reproduce the results.
+- Added the report's Executive Summary and this Summary of Contributions.
 
 # GitHub Repository
 
