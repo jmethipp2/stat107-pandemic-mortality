@@ -71,3 +71,53 @@ plot_period_boxplot <- function(df, cause = "all_cause",
           main = title,
           xlab = "Period", ylab = "Number of deaths")
 }
+
+## Plots boxplots of the monthly share of deaths from COVID-19.
+## Input: df, the processed data; title, the plot title.
+## Output: one boxplot for each race/ethnicity group.
+plot_covid_share <- function(df, title = "Share of deaths from COVID-19") {
+  races  <- levels(df$race_ethnicity)
+  share  <- c()
+  group  <- c()
+  for (r in 1:length(races)) {
+    covid <- monthly_totals(df, "covid_underlying", "race_ethnicity", races[r])
+    all   <- monthly_totals(df, "all_cause", "race_ethnicity", races[r])
+    keep  <- covid$time_index >= 15
+    share <- c(share, 100 * covid$deaths[keep] / all$deaths[keep])
+    group <- c(group, rep(race_labels[r], sum(keep)))
+  }
+  group <- factor(group, levels = race_labels)
+  boxplot(share ~ group,
+          col = "#115577", border = "black",
+          main = title,
+          xlab = "Race/ethnicity", ylab = "Percent of deaths from COVID-19")
+}
+
+
+## Plots the percent excess deaths in each month, compared with 2019.
+## Input: df, the processed data; title, the plot title.
+## Output: a line plot with one line for each race/ethnicity group.
+plot_excess_by_race <- function(df, title = "Percent excess deaths by month") {
+  races  <- levels(df$race_ethnicity)
+  colors <- c("#E69F00", "#56B4E9", "#009E73", "#D55E00", "#000000", "#CC79A7")
+
+  for (r in 1:length(races)) {
+    totals  <- monthly_totals(df, "all_cause", "race_ethnicity", races[r])
+    later   <- totals[totals$time_index >= 13, ]
+    pct     <- 100 * (later$deaths - totals$deaths[later$month]) /
+                totals$deaths[later$month]
+    if (r == 1) {
+      plot(later$time_index, pct, type = "l", col = colors[r], lwd = 2,
+           ylim = c(-10, 170),
+           main = title,
+           xlab = "Month (13 = January 2020)",
+           ylab = "Percent excess deaths")
+    } else {
+      lines(later$time_index, pct, col = colors[r], lwd = 2)
+    }
+  }
+  abline(h = 0, col = "gray", lty = 2)
+  abline(v = 15, col = "red", lty = 2)
+  legend(x = "topright", legend = race_labels, col = colors, lwd = 2,
+         cex = 0.7)
+}
